@@ -1,0 +1,7 @@
+# Discharge Summary Agent — runtime dependencies (OpenAI-only stack)
+openai>=1.30          # brain (gpt-5-mini) + vision OCR (gpt-4.1-mini)
+pdfplumber>=0.11      # PDF page -> PNG rendering ONLY (data has no text layer)
+pypdfium2>=4          # rendering backend used by pdfplumber (no system deps)
+pillow>=10            # image downscale before OCR
+python-dotenv>=1.0    # load OPENAI_API_KEY from gitignored .env
+matplotlib>=3.8       # Part 2 improvement curve
