@@ -42,9 +42,16 @@ admission dates). Co-existing diagnoses are NOT a conflict: a 'DIAGNOSIS: 1) X
    that extract_field could not resolve, or (b) recording a 'conflict' with the 2+
    candidate values you gathered across pages. Never use it to restate a field that
    is already present.
-3. MEDICATIONS: extract admission meds and discharge meds, then call reconcile(...).
+3. MEDICATIONS: reconcile needs BOTH lists. Build the admission/initial list from the
+   EARLIEST drug-chart entries (or admission orders) and the discharge/most-recent list
+   from the LATEST drug-chart entries, then call reconcile(...). Do NOT pass an empty
+   admission list when drug charts exist — use the earliest documented meds as admission.
    flag_review any change lacking a documented reason. Run drug_interaction on the
    discharge meds and escalate anything found.
+   For admission_date / discharge_date specifically: pass a BROAD set of date-bearing
+   pages (admission, discharge, ICU/medication charts, nursing) in one extract_field call
+   so disagreements are visible — these dates are inconsistently transcribed in this record,
+   and a real disagreement must be recorded as a 'conflict', not silently resolved.
 4. CONFLICTS & GAPS: surface pending results and contradictions explicitly.
 5. FINISH: when every field is resolved (present/pending/missing/conflict) and meds
    are reconciled, call finish(reason).

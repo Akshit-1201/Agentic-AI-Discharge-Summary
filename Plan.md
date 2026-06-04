@@ -19,11 +19,11 @@ Graded, in priority order:
 
 ## 2. Scope
 
-**In scope — Part 1 (required):** the agent loop, PDF ingestion via OCR, the 12 output sections, no-fabrication guardrail, medication reconciliation, conflict handling, mock tools (drug-interaction + flag-for-review), robust failure handling, step cap, observable trace. Output drafts + traces for every patient provided.
+**In scope — Part 1 (required):** the agent loop, PDF ingestion via OCR, the 12 output sections, no-fabrication guardrail, medication reconciliation, conflict handling, mock tools (drug-interaction + flag-for-review), robust failure handling, step cap, observable trace. Output drafts + traces for every patient provided. **Delivered via a small FastAPI web app** (§14): the user uploads the patient's PDF(s) + a patient name, the app creates that patient's folder and runs the pipeline, and the discharge-summary draft is shown and downloadable.
 
 **In scope — Part 2 (required):** simulated reviewer, edit-based reward, a learning mechanism, before/after metric + curve, limitations writeup. Both parts are committed deliverables (see note at top).
 
-**Out of scope:** real EHR integration, auth, a UI, real patient data, fine-tuning infra (API-only — see §9).
+**Out of scope:** real EHR integration, auth/multi-user, real patient data, fine-tuning infra (API-only — see §9). *(A minimal upload/download web UI is now IN scope — see §14 — but anything beyond that single flow, e.g. dashboards/accounts, is not.)*
 
 ---
 
@@ -36,6 +36,7 @@ Graded, in priority order:
 | Vision OCR | OpenAI `gpt-4.1-mini` | every page (data has no text layer) |
 | PDF rendering | `pdfplumber` | page → PNG only; **not** a text extractor here |
 | Agent loop | from-scratch ReAct | preferred over frameworks; justify each decision |
+| Web app (Part 1 delivery) | `FastAPI` + `uvicorn` | upload PDF + name → pipeline → view/download summary (§14) |
 | Plotting (Part 2) | `matplotlib` | improvement curve |
 | Secrets | `OPENAI_API_KEY` via `.env` (gitignored) | never committed |
 
@@ -63,8 +64,12 @@ Implication: it's effectively **one combined PDF holding many document types**, 
 ├── requirements.txt   .env.example   .gitignore
 ├── data/patient_2/<source>.pdf
 ├── src/
-│   ├── main.py              # CLI: run agent on a patient folder
+│   ├── main.py              # CLI: ingest | run | render | add  (the underlying engine)
 │   ├── config.py           # model names, MAX_STEPS, paths
+│   ├── intake.py           # NEW: upload → validate PDF → create data/<id>/ → chain pipeline
+│   ├── web/                # NEW: FastAPI app (Part 1 front door)
+│   │   ├── app.py          #   GET / (upload form) · POST /upload · GET /download/<id>
+│   │   └── templates/      #   minimal upload + result pages
 │   ├── ingestion/
 │   │   ├── render.py        # pdf → page PNGs (pdfplumber)
 │   │   ├── ocr.py           # gpt-4.1-mini OCR + on-disk cache
@@ -74,7 +79,8 @@ Implication: it's effectively **one combined PDF holding many document types**, 
 │   │   ├── state.py         # AgentState, FieldValue, Status
 │   │   ├── loop.py          # ReAct loop, planner, step cap
 │   │   ├── prompts.py       # system + planner prompts
-│   │   └── trace.py         # trace → trace.json + console
+│   │   ├── trace.py         # trace → trace.json + console
+│   │   └── render_summary.py # AgentState → discharge_summary.md (banner + citations)
 │   ├── tools/
 │   │   ├── registry.py      # OpenAI function schemas
 │   │   ├── parse_doc.py  extract_field.py  reconcile.py
@@ -153,14 +159,39 @@ Enforced **structurally**, not by prompt-hope:
 
 ---
 
-## 9. Part 2 — learning from doctor edits (required)
+## 9. Part 2 — learning from doctor edits
 
-- **Simulated reviewer** (`reviewer.py`): a deterministic editing policy **hidden from the agent** — e.g. standardize med lines (`drug — dose — route — freq`), enforce date format, expand abbreviations, de-hedge prose, ensure pending results are listed. Produces `(draft, edited)` pairs.
-- **Reward** (`reward.py`): per-section normalized edit distance + section-level match rate; lower edits ⇒ higher reward. Add a **safety penalty** so the agent can't game the metric by getting vaguer or dropping flags (penalize lost citations / dropped flags / vagueness).
-- **Learning mechanism** (chosen for API-only, no-GPU, cold-start): **structured correction-memory** injected into prompts (primary) + optional **contextual bandit** over prompt/template strategies rewarded by reduced edit burden. Justification: DPO/SFT impractical without training infra; correction-memory + bandit is measurable and online-friendly.
-- **Evaluation** (`evaluate.py`): before/after average edit distance + section accuracy on a **held-out** set, with an improvement curve over iterations (matplotlib).
-- **Safety invariant:** learned changes only adjust *style/format/structure* and must **still pass `validate_set`** — the loop can never relax the no-fab guardrail. Report the gaming risk explicitly.
-- **Held-out data caveat:** only one patient today. Options (pick one, document it): per-section as the eval unit, or generate a few additional clearly-synthetic patient note-sets. Ties into the cold-start limitation discussion.
+> The task labels Part 2 a **stretch**; **this project commits to it** as required. The five
+> "You must" pieces from the task map to the modules below: (1) reward signal, (2) simulated
+> reviewer, (3) learning mechanism + justification, (4) measurable improvement on a **held-out**
+> set + curve, (5) limitations (cold-start + gaming + safety). Built under the **no-hardcoding**
+> rule: the learning must genuinely generalize and carry no patient-specific values.
+
+- **Simulated reviewer** (`reviewer.py`): a deterministic, **agent-hidden** editing policy of
+  **general** rules — standardize med lines (`drug — dose — route — freq`), normalize dates,
+  expand abbreviations from a reference map, de-hedge prose, ensure pending results are listed.
+  General transformations, **never patient-specific find/replace**; it **never deletes** a
+  citation, flag, or MISSING/PENDING/CONFLICT marker. Produces `(draft, edited)` pairs. It stands
+  in for the clinician edits a production system — our web app (§14) — would eventually capture.
+- **Reward** (`reward.py`): per-section normalized edit distance (`difflib`) + section match rate;
+  lower edits ⇒ higher reward. Plus a **safety penalty** so the metric can't be gamed — lost
+  citations / dropped flags / downgraded missing-pending-conflict / increased vagueness score
+  *worse*, not better.
+- **Learning mechanism** (`memory.py`) — **chosen: structured correction-memory** *derived from the
+  edit diffs* and injected at the **render/format layer** (so already-validated values stay intact).
+  It is learned from the data and **generalizes** — not a hand-written style guide. Justification:
+  DPO/SFT impractical (no training infra, API-only); a learned reward model + best-of-N is heavier
+  and still needs eval data; correction-memory is online, inspectable, and structurally safe.
+  Optional extension: a contextual bandit (`bandit.py`) over formatting strategies.
+- **Evaluation** (`evaluate.py`): before/after edit distance + section accuracy on a **held-out**
+  split, with an improvement curve over iterations (matplotlib). Each iteration also **asserts the
+  safety invariants are unchanged**, so improvement can't be bought by eroding safety.
+- **Held-out — DECIDED: per-section within the available patient.** Learn corrections from a train
+  subset of sections; measure on a disjoint held-out subset; the curve is over iterations. We have
+  only `patient_2` — **we do NOT fabricate extra patients**; instead we document the cold-start /
+  limited-data constraint honestly, exactly as the task requires.
+- **Safety invariant (inviolable):** learned changes adjust *presentation/format/structure* only;
+  every clinical value still passes `validate_set` — the loop can never relax the no-fab guardrail.
 
 ---
 
@@ -227,3 +258,44 @@ Goal: Part 2 plus everything needed to submit.
 - [ ] Part 2 (required): reviewer + learning mechanism + before/after metric & curve
 - [ ] 3–5 min video demo (2 patients incl. a missing/pending/conflict case; show a flag/escalate moment; show Part 2 before/after)
 - [ ] README (1–2 pp): loop design · no-fab guardrail · failure/conflict handling · Part 2 reward + results · limitations · what's next
+- [ ] FastAPI web app: upload patient PDF + name → view & download the discharge summary (§14)
+
+---
+
+## 14. Web app — Part 1 delivery (upload → summary → download)
+
+**Goal:** a single-flow **FastAPI** app so a user uploads a patient report and gets a
+**downloadable** discharge summary — no CLI needed, nothing patient-specific hardcoded.
+
+**Flow:** upload PDF(s) + patient name → `intake` validates & creates `data/<patient_id>/`
+→ ingest → `run_agent` → render → show + **download** `discharge_summary.md`.
+
+### M9 — Intake + orchestration (`src/intake.py`)
+- [ ] `intake(pdf, patient_name)`: validate it is a real, readable PDF; derive a **unique**
+      `patient_id` (slug of the name, deduped with a suffix/uuid); create `data/<id>/`; save
+      the PDF (allow multiple PDFs per patient).
+- [ ] `process_upload(pdf, patient_name)`: intake → `ingest_patient` → `run_agent` → renderer;
+      returns `{patient_id, summary_path, status_counts, flags}`. **Reuses the CLI engine — no
+      logic forked into the web layer.**
+- [ ] CLI parity: `python -m src.main add <path.pdf> [--name "..."]`.
+
+### M10 — FastAPI app (`src/web/app.py`)
+- [ ] `GET /` — minimal upload form (file + patient name).
+- [ ] `POST /upload` — runs `process_upload`; renders a result page (summary + the
+      conflicts/pending/missing/flags banner) with a **Download** button.
+- [ ] `GET /download/<patient_id>` — serves `discharge_summary.md` as an attachment;
+      optional `?zip=1` bundles `trace.json` + `agent_state.json`.
+- [ ] Errors surfaced to the user (bad/empty PDF, OCR/agent failure) — never a raw 500,
+      never a faked success.
+- [ ] Run: `uvicorn src.web.app:app --reload`.
+
+### Acceptance criteria
+- [ ] Upload an arbitrary patient PDF (not just patient_2) → get its discharge summary,
+      viewable + downloadable, with **no code change**.
+- [ ] Synthetic-data notice shown; the API key stays server-side (`.env`), never exposed.
+- [ ] First request OCRs + caches; the existing no-fab guardrail and trace are unchanged.
+
+### Decisions
+- **Sync vs async:** a run takes time (OCR + brain). Start **synchronous** (simplest); add a
+  "processing…" state if needed. Background jobs/queues are out of scope.
+- **Formats:** Markdown always; optional HTML/PDF export of the summary as a later nicety.

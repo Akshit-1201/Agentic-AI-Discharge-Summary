@@ -7,14 +7,48 @@ reconciliation rather than invent a rationale for.
 """
 from __future__ import annotations
 
+import re
+
+# Dosage-form / route / unit tokens that prefix or trail a drug name on a chart
+# (e.g. "INJ PAN 40 mg", "TAB DOLO", "INS LANTUS 10 U"). They are NOT the drug
+# identity, so they must be stripped before matching across lists — otherwise
+# every injectable collapses to the key "inj" and the diff is meaningless.
+_FORM_ROUTE = {
+    "inj", "injection", "tab", "tabs", "tablet", "cap", "caps", "capsule",
+    "syp", "syr", "syrup", "ins", "insulin", "sol", "soln", "susp", "oint",
+    "ointment", "neb", "nebule", "iv", "im", "sc", "po", "sl", "pr", "s",
+}
+_UNITS = {
+    "mg", "g", "gm", "kg", "ml", "l", "mcg", "ug", "u", "iu", "unit", "units",
+    "amp", "ampoule", "cc", "tsp", "puff", "puffs", "drop", "drops", "od", "bd",
+    "tds", "qid", "sos", "stat", "hs",
+}
+
 
 def _key(med) -> str:
-    """Normalized drug name (first alpha token) used to match across lists."""
+    """Drug-identity key: name with form/route/dose tokens stripped.
+
+    "INJ PAN 40 mg" -> "pan";  "INS LANTUS 10 U" -> "lantus";
+    "INJ H. ACTRAPID" -> "actrapid";  "INJ HAPPY NERVE PLUS" -> "happy nerve plus".
+    """
     if isinstance(med, dict):
         name = med.get("name", "")
     else:
         name = str(med)
-    toks = "".join(c.lower() if (c.isalpha() or c == " ") else " " for c in name).split()
+    toks = re.findall(r"[a-z0-9]+", name.lower())
+    core: list[str] = []
+    for t in toks:
+        if t in _FORM_ROUTE or t in _UNITS:
+            continue
+        if any(c.isdigit() for c in t):  # dose/strength tokens like "40", "650", "10u"
+            continue
+        if len(t) <= 1:                  # single-letter noise ("h" in "H. ACTRAPID")
+            continue
+        core.append(t)
+    if core:
+        return " ".join(core)
+    # Fallback: name was only form/dose tokens — keep first raw token so distinct
+    # un-named entries don't all collapse to "".
     return toks[0] if toks else ""
 
 

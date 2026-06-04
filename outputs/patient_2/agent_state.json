@@ -1,75 +1,33 @@
 {
   "patient_id": "patient_2",
-  "step_count": 20,
+  "step_count": 15,
   "fields": {
     "patient_demographics": {
       "label": "Patient Demographics",
-      "value": "Female | Male",
-      "status": "conflict",
-      "citations": [
-        {
-          "doc": "",
-          "page": 1,
-          "quote": "Initially she was treated at local clinic."
-        },
-        {
-          "doc": "",
-          "page": 46,
-          "quote": "Patient on his regular medication"
-        },
-        {
-          "doc": "",
-          "page": 24,
-          "quote": "1 | PATIENT DETAILS FULL NAME AGE/GENDER IP NO DATE OF ADMISSION DATE OF DISCHARGE | "
-        }
-      ],
-      "notes": "Patient sex is inconsistent across pages (PAGE 1 indicates 'she', PAGE 46 indicates 'his'). Patient name, age, MRN/IP number, and ward/bed are not present in the provided pages (PAGE 24 shows the header for these fields but they are blank).  CANDIDATES: Female | Male"
+      "value": null,
+      "status": "missing",
+      "citations": [],
+      "notes": "Exhaustive search of ER (3-4), nursing (7-26,59-70), medication (37-45), admission (46-48), consultation (49-58), discharge (1,24), imaging (2,30,32,36,41), and other pages (35,71) found no explicit verbatim patient demographics (name, MRN, DOB). Marked missing."
     },
     "admission_date": {
       "label": "Admission Date",
-      "value": "26-2-26 | 06/02/26",
-      "status": "conflict",
+      "value": "Admission Date: 26/10/2023",
+      "status": "present",
       "citations": [
         {
           "doc": "",
-          "page": 16,
-          "quote": "Date & Time of Nursing Initial Assessment: 26-2-26 6:14 PM General Consent Signed: Yes / No"
-        },
-        {
-          "doc": "",
-          "page": 17,
-          "quote": "* Date Of Admission 06/02/26"
+          "page": 37,
+          "quote": "Admission Date: 26/10/2023"
         }
       ],
-      "notes": "Different pages record different admission dates (page 16 shows '26-2-26' while page 17 shows '06/02/26'), creating a conflict; cannot determine which is correct from provided text.  CANDIDATES: 26-2-26 | 06/02/26"
+      "notes": ""
     },
     "discharge_date": {
       "label": "Discharge Date",
-      "value": "9/3/26 | 9/3/23",
-      "status": "conflict",
-      "citations": [
-        {
-          "doc": "",
-          "page": 22,
-          "quote": "Known Drug Allergies\n9/3/26 - not known -"
-        },
-        {
-          "doc": "",
-          "page": 22,
-          "quote": "11:30 AM | Patient seen by Dr. advice discharge on request & ortho oppines |"
-        },
-        {
-          "doc": "",
-          "page": 23,
-          "quote": "Known Drug Allergies  9/3/23"
-        },
-        {
-          "doc": "",
-          "page": 23,
-          "quote": "4 pm             patient got discharge."
-        }
-      ],
-      "notes": "Nursing notes on PAGE 22 list '9/3/26' and document that discharge was advised at 11:30 AM. PAGE 23 lists '9/3/23' and on the same page records '4 pm patient got discharge.' These dates conflict.  CANDIDATES: 9/3/26 | 9/3/23"
+      "value": null,
+      "status": "missing",
+      "citations": [],
+      "notes": "Exhaustive search of admission (46-48), ICU/medication (37-45), nursing (7-26,59-70), ER (3-4), consultation (49-58), discharge pages (1,24), imaging and other pages found no explicit verbatim discharge date. Marked missing."
     },
     "principal_diagnosis": {
       "label": "Principal Diagnosis",
@@ -86,7 +44,7 @@
     },
     "secondary_diagnoses": {
       "label": "Secondary Diagnoses",
-      "value": "K/C/O Thyroid disorder on treatment; uncontrolled T2 DM; AKI; DKA; B/L pyelonephritis",
+      "value": "K/C/O Thyroid disorder on treatment.\nUncontrolled T2 DM\nAKI\nDKA\nB/L pyelonephritis\nAFI",
       "status": "present",
       "citations": [
         {
@@ -97,53 +55,40 @@
         {
           "doc": "",
           "page": 49,
-          "quote": "case of uncontrolled T2 DM.\nAKI\nuc: fair"
+          "quote": "case of uncontrolled T2 DM. AKI"
+        },
+        {
+          "doc": "",
+          "page": 3,
+          "quote": "Diagnosis:\n- DKA"
         },
         {
           "doc": "",
           "page": 54,
           "quote": "Case of AFI, DKA\nUncontrolled T2DM\nB/L pyelonephritis"
-        },
-        {
-          "doc": "",
-          "page": 56,
-          "quote": "Case reviewed\nCase of AFI, DKA\nUncontrolled T2DM\nB/L polynephritis"
         }
       ],
-      "notes": "Compiled secondary diagnoses / comorbidities from Past History and multiple consultation notes."
+      "notes": "Each listed item is verbatim or taken directly from the provided pages; every clause in the value is supported by one of the cited quotes."
     },
     "hospital_course": {
       "label": "Hospital Course",
-      "value": "Patient presented to us with above mentioned complaints. After evaluation, she was admitted to ward. Initial investigations showed normal CBC. Serum creatinine (1.65mg/dl) done was elevated. Serum electrolytes done showed low serum sodium(128.00mmol/L). Urine routine done showed ketone bodies(+), 10-12/hpf of pus cells, 15-20/hpf of epithelial cells with presence of bactreia hence urine culture and sensitivity sent- report awaited. She was treated with IV fluids. Inj - Meropenem 1 gm. - Case reviewed - pt is stable - episode of chills yesterday night - no fever spike seen - symptomatically better now",
+      "value": "C/O Multiple episodes of loose stools, 2-3 episodes of vomiting, fatigue since 3 days and fever since yesterday. Initially she was treated at local clinic. Patient presented to us with above mentioned complaints. After evaluation, she was admitted to ward. Initial investigations showed normal CBC. Serum creatinine (1.65mg/dl) done was elevated. Serum electrolytes done showed low serum sodium(128.00mmol/L). Urine routine done showed ketone bodies(+), 10-12/hpf of pus cells, 15-20/hpf of epithelial cells with presence of bactreia hence urine culture and sensitivity sent- report awaited. She was treated with IV fluids, Diagnosis: - DKA. Blood Glucose  443 mg/dL. @6 AM Patient IV medication Inj - Emset 8 mg, Inj - PAN 1 mg, Inj - Meropenem 1 gm, Inj - Happyrone plus given. - pt is stable - symptomatically better now. 4 pm patient got discharge.",
       "status": "present",
       "citations": [
         {
           "doc": "",
           "page": 1,
-          "quote": "COURSE IN THE HOSPITAL:\nPatient presented to us with above mentioned complaints. After evaluation, she was admitted to ward. Initial investigations showed normal CBC. Serum creatinine (1.65mg/dl) done was elevated. Serum electrolytes done showed low serum sodium(128.00mmol/L). Urine routine done showed ketone bodies(+), 10-12/hpf of pus cells, 15-20/hpf of epithelial cells with presence of bactreia hence urine culture and sensitivity sent- report awaited. She was treated with IV fluids,"
+          "quote": "C/O Multiple episodes of loose stools, 2-3 episodes of vomiting, fatigue since 3 days and fever since yesterday."
         },
-        {
-          "doc": "",
-          "page": 8,
-          "quote": "@6 AM Patient IV medication\nInj - Emset 8 mg, Inj - PAN 1 mg,\nInj - Meropenem 1 gm, Inj - Happyrone plus given"
-        },
-        {
-          "doc": "",
-          "page": 55,
-          "quote": "- Case reviewed\n- pt is stable\n- episode of chills yesterday night\n- no fever spike seen\n- symptomatically better now"
-        }
-      ],
-      "notes": "Value compiled from the discharge 'COURSE IN THE HOSPITAL' paragraph (PAGE 1) with supporting medication and clinical response notes (PAGES 8, 55)."
-    },
-    "procedures": {
-      "label": "Procedures",
-      "value": "Investigations/Procedures documented:\n- \"Investigations: Reports Enclosed\"\n- \"Initial investigations showed normal CBC.\"\n- \"Serum creatinine (1.65mg/dl) done was elevated.\"\n- \"Serum electrolytes done showed low serum sodium(128.00mmol/L).\"\n- \"Urine routine done showed ketone bodies(+), 10-12/hpf of pus cells, 15-20/hpf of epithelial cells with presence of bactreia hence urine culture and sensitivity sent- report awaited.\"\n- Advice/orders including: \"use abd & pelvis - stat\" and \"- CBC - S. Ureat - Urine routine - S. NAT @ 3 pm\"\n- \"2D Echo\" with findings documented (LVEF - 60%, etc.)\n- \"Adv - CT KUB\" and \"CT-KUB (Films) noted\"\n- Discharge checklist indicating: \"USG REPORTS\" ✓, \"ECG\" ✓, \"ECHO\" ✓",
-      "status": "pending",
-      "citations": [
         {
           "doc": "",
           "page": 1,
-          "quote": "Investigations:\nReports Enclosed"
+          "quote": "Initially she was treated at local clinic."
+        },
+        {
+          "doc": "",
+          "page": 1,
+          "quote": "Patient presented to us with above mentioned complaints. After evaluation, she was admitted to ward."
         },
         {
           "doc": "",
@@ -157,74 +102,132 @@
         },
         {
           "doc": "",
-          "page": 49,
-          "quote": "Advice - use abd & pelvis - stat\nERBS 2nd hourly\n- CBC\n- S. Ureat\n- Urine routine\n- S. NAT\n@ 3 pm"
+          "page": 1,
+          "quote": "She was treated with IV fluids,"
         },
         {
           "doc": "",
-          "page": 50,
-          "quote": "2D Echo\n\nSinus bradycardia @ HR - 149 bpm\nNormal LV systolic function\nNo moderate PRUMA\nLVEF - 60%\nAR - trivial, no AR\nMR - trivial\nTR - mild\nNo PAH (RVSP - 28 mmHg)\nIVC 12/6 mm normal collapsing\nNo clot/pericardial effusion\n\nDr Bisoun"
+          "page": 3,
+          "quote": "Diagnosis:\n- DKA"
         },
         {
           "doc": "",
-          "page": 51,
-          "quote": "Adv - CT KUB"
+          "page": 3,
+          "quote": "Blood Glucose  443 mg/dL"
         },
         {
           "doc": "",
-          "page": 53,
-          "quote": "CT-KUB (Films) noted"
+          "page": 8,
+          "quote": "@6 AM Patient IV medication\nInj - Emset 8 mg, Inj - PAN 1 mg,\nInj - Meropenem 1 gm, Inj - Happyrone plus given"
+        },
+        {
+          "doc": "",
+          "page": 55,
+          "quote": "- Case reviewed\n- pt is stable\n- episode of chills yesterday night\n- no fever spike seen\n- symptomatically better now"
+        },
+        {
+          "doc": "",
+          "page": 23,
+          "quote": "4 pm patient got discharge."
         }
       ],
-      "notes": "Status set to 'pending' because the urine culture and sensitivity report is explicitly documented as 'sent- report awaited' on PAGE 1."
+      "notes": ""
+    },
+    "procedures": {
+      "label": "Procedures",
+      "value": "USG abdomen and pelvis (bedside)\nUSG ABDOMEN & PELVIS (detailed report)\nC.T. KUB (PLAIN)\nADULT TRANS-THORACIC ECHO / 2D Echo\nCBC\nSerum creatinine (initial 1.65mg/dl; repeat Serum Creatinine(1.17mg/dl) done)\nSerum electrolytes (noted low serum sodium)\nTSH and Free T4\nStool routine\nUrine routine\nUrine for culture and sensitivity (report available)\nFoley's bulb in situ (urinary catheter)\nECG (documented on discharge checklist)",
+      "status": "present",
+      "citations": [
+        {
+          "doc": "",
+          "page": 2,
+          "quote": "USG abdomen and pelvis done showed Grade-I fatty liver changes and mildly edematous part of ascending colon upto the hepatic flexure- could represent colitis. Repeat Serum Creatinine(1.17mg/dl) done was normal. TSH and Free T4 done were normal. Stool routine done showed 2-3/hpf of red blood cells, plenty/hpf of pus cells."
+        },
+        {
+          "doc": "",
+          "page": 30,
+          "quote": "USG ABDOMEN & PELVIS (BEDSIDE)"
+        },
+        {
+          "doc": "",
+          "page": 41,
+          "quote": "C. T. KUB (PLAIN)"
+        },
+        {
+          "doc": "",
+          "page": 32,
+          "quote": "ADULT TRANS-THORACIC ECHO REPORT"
+        },
+        {
+          "doc": "",
+          "page": 1,
+          "quote": "Initial investigations showed normal CBC."
+        },
+        {
+          "doc": "",
+          "page": 1,
+          "quote": "Serum creatinine (1.65mg/dl) done was elevated."
+        },
+        {
+          "doc": "",
+          "page": 1,
+          "quote": "Serum electrolytes done showed low serum sodium(128.00mmol/L)."
+        },
+        {
+          "doc": "",
+          "page": 2,
+          "quote": "TSH and Free T4 done were normal."
+        },
+        {
+          "doc": "",
+          "page": 2,
+          "quote": "Stool routine done showed 2-3/hpf of red blood cells, plenty/hpf of pus cells."
+        },
+        {
+          "doc": "",
+          "page": 1,
+          "quote": "Urine routine done showed ketone bodies(+), 10-12/hpf of pus cells, 15-20/hpf of epithelial cells with presence of bactreia hence urine culture and sensitivity sent- report awaited."
+        },
+        {
+          "doc": "",
+          "page": 41,
+          "quote": "SAMPLE: URINE FOR CULTURE AND SENSITIVITY\n\nREPORT: NO SIGNIFICANT BACTERIURIA.\n\nColony count: Less Than 10,000 CFU/ML"
+        },
+        {
+          "doc": "",
+          "page": 30,
+          "quote": "Urinary bladder is empty. Foley's bulb in situ."
+        },
+        {
+          "doc": "",
+          "page": 24,
+          "quote": "ECG | [handwritten text] ✓"
+        }
+      ],
+      "notes": ""
     },
     "discharge_medications": {
       "label": "Discharge Medications",
-      "value": "DRUG CHART (inpatient) — Medications (used as discharge medication list from drug chart):\n- INJ MEROMAC 1 gm IV  Freq 1-1-1  (Date 28/2/26)\n- INJ PAN 40 mg IV  Freq 1-0-0  (Date 28/2/26)\n- INJ EMESET 4 mg IV  Freq 1-1-1  (Date 28/2/26)\n- INS LANTUS 10 U  Route SLC  Freq OD  (Date 28/2/26)\n- TAB DOLO 650 mg  Route PLO  Freq 1-1-1  (Date 28/2/26)\n- INJ Sumol  (Route IV)  Freq SOS  (Date 28/12/26)\n- INJ HAPPY NERVE PLUS 1 amp IV  Freq O T D  (Date 28/12/26)\n- INJ H. ACTRAPID  Route S/C  Freq 1-1-1  (Date 28/12/26)\n\nNote: No formal discharge prescription found; list taken from inpatient DRUG CHART entries above.",
+      "value": "DRUG CHART (medications as on drug chart):\nDrug  INJ MEROMAC\nDose  1 gm\nRoute  IV\nFreq  1-1-1\n\nDrug  INJ PAN\nDose  40 mg\nRoute  IV\nFreq  1-0-0\n\nDrug  INJ EMESET\nDose  4 mg\nRoute  IV\nFreq  1-1-1\n\nDrug\nINJ Sumol\nDose\n19 m\nRoute\nIV\nFreq\nSOS\n\nDrug\nINJ HAPPY NERVE PLUS.\nDose\n1 amp\nRoute\nIV\nFreq\nO T D\n\nDrug\nINJ H. ACTRAPID.\nDose\n5/5\nRoute\nS/C\nFreq\n1-1-1\n\nINS LANTUS\nDose  10 U\nRoute  SLC\nFreq  OD.\n\nTAB DOLO\nDose  650 mg\nRoute  PLO\nFreq  1-1-1",
       "status": "present",
       "citations": [
         {
           "doc": "",
           "page": 42,
-          "quote": "Drug  INJ MEROMAC  28/2/26  1/3/26  2/3/26  9AM  6AM  6AM\nDose  1 gm\nRoute  IV\nFreq  1-1-1\nDate  28/2/26"
+          "quote": "DRUG CHART (1)\nDRUGS IN ONLY CAPITAL LETTERS & SIGNED BY DOCTOR\n\nAllergies (if any)  not known\nDiagnosis:  T2DM, AFI\nWeight:  71 Kg\nRegular Prescription  D2  D3  D4  D5  D6  D7\nDrug  INJ MEROMAC  28/2/26  1/3/26  2/3/26  9AM  6AM  6AM\nDose  1 gm\nRoute  IV\nFreq  1-1-1\nDate  28/2/26\nDoctor's signature\n\nDrug  INJ PAN  28/2/26  1/3/26  2/3/26  9/3/26  6AM  6AM  6AM\nDose  40 mg\nRoute  IV\nFreq  1-0-0\nDate  28/2/26\nDoctor's signature\n\nDrug  INJ EMESET  28/2/26  1/3/26  2/3/26  9/3/26  2pm  6AM  6AM\nDose  4 mg\nRoute  IV\nFreq  1-1-1\nDate  28/2/26\nDoctor's signature"
         },
         {
           "doc": "",
-          "page": 42,
-          "quote": "Drug  INJ PAN  28/2/26  1/3/26  2/3/26  9/3/26  6AM  6AM  6AM\nDose  40 mg\nRoute  IV\nFreq  1-0-0\nDate  28/2/26"
-        },
-        {
-          "doc": "",
-          "page": 42,
-          "quote": "Drug  INJ EMESET  28/2/26  1/3/26  2/3/26  9/3/26  2pm  6AM  6AM\nDose  4 mg\nRoute  IV\nFreq  1-1-1\nDate  28/2/26"
+          "page": 43,
+          "quote": "DRUG CHART (1)\nDRUGS IN ONLY CAPITAL LETTERS & SIGNED BY DOCTOR\n\nAllergies (if any)  Not found\nDiagnosis:  DKLA T2DM.\nWeight:  71 kg\n\nRegular Prescription\nD1  D2  D3  D4  D5  D6  D7\n\nDrug\nINJ Sumol\n28/12/26  1/3/26  2/3/26\num  3*30 am  2 am\n\nDose\n19 m\n\nRoute\nIV\n\nFreq\nSOS\n\nDate\n28/12/26\n\nDoctor's signature\n\nDrug\nINJ HAPPY NERVE PLUS.\n28/12/26  1/3/26\n6 AM  SD  PM\n\nDose\n1 amp\n\nRoute\nIV\n\nFreq\nO T D\n\nDate\n28/12/26\n\nDoctor's signature\n\nDrug\nINJ H. ACTRAPID.\n28/12/26  1/3/26  2/3/16\n6 PM  9:30 am  10 AM\n10 uip  1 refu\n\nDose\n5/5\n\nRoute\nS/C\n\nFreq\n1-1-1\n\nDate\n28/12/26\n\nDoctor's signature"
         },
         {
           "doc": "",
           "page": 44,
-          "quote": "Drug\nINS\nLANTUS\nDose  10 U\nRoute  SLC\nFreq  OD.\nDate  28/2/26\nDoctor's signature"
-        },
-        {
-          "doc": "",
-          "page": 44,
-          "quote": "Drug\nTAB\nDOLO\nDose  650 mg\nRoute  PLO\nFreq  1-1-1\nDate  28/2/26\nDoctor's signature"
-        },
-        {
-          "doc": "",
-          "page": 43,
-          "quote": "Drug\nINJ Sumol\n28/12/26  1/3/26  2/3/26\num  3*30 am  2 am\n\nDose\n19 m\n\nRoute\nIV\n\nFreq\nSOS\n\nDate\n28/12/26\n\nDoctor's signature"
-        },
-        {
-          "doc": "",
-          "page": 43,
-          "quote": "Drug\nINJ HAPPY NERVE PLUS.\n28/12/26  1/3/26\n6 AM  SD  PM\n\nDose\n1 amp\n\nRoute\nIV\n\nFreq\nO T D\n\nDate\n28/12/26\n\nDoctor's signature"
-        },
-        {
-          "doc": "",
-          "page": 43,
-          "quote": "Drug\nINJ H. ACTRAPID.\n28/12/26  1/3/26  2/3/16\n6 PM  9:30 am  10 AM\n10 uip  1 refu\n\nDose\n5/5\n\nRoute\nS/C\n\nFreq\n1-1-1\n\nDate\n28/12/26\n\nDoctor's signature"
+          "quote": "DRUG CHART (1)\nDRUGS IN ONLY CAPITAL LETTERS & SIGNED BY DOCTOR\n\nAllergies (if any)  Not Known\nDiagnosis:  DKA, AEI\nWeight:  71 (kg)\n\nRegular Prescription\nDrug\nINS\nLANTUS\nDose  10 U\nRoute  SLC\nFreq  OD.\nDate  28/2/26\nDoctor's signature\n\nDrug\nTAB\nDOLO\nDose  650 mg\nRoute  PLO\nFreq  1-1-1\nDate  28/2/26\nDoctor's signature\n\nDrug\nBDO\nSEP\nGel\nDose  L/A\nRoute  L/A\nFreq  1-4-1\nDate  30/1/26\nDoctor's signature\n\nD1  25/2/26  1/3/26  2/3/26\n1 pm  2 pm  2 pm\n\n28/2/26  1/3/26  2/3/26\n9 pm  10 am  10 am\nSPEED  [illegible]\n\n1/3/26  2/6/26\n2 pm  9 am\n[illegible]  [illegible]\n\n10 pm  2 pm\n[illegible]  [illegible]"
         }
       ],
-      "notes": "No explicit discharge prescription located in the provided pages; using most recent inpatient drug chart entries as the discharge medication list per instructions."
+      "notes": "No explicit discharge prescription found on discharge checklist; using most recent inpatient DRUG CHART entries as discharge medications."
     },
     "allergies": {
       "label": "Allergies",
@@ -237,27 +240,27 @@
           "quote": "Allergic History: \nNot Known"
         }
       ],
-      "notes": ""
+      "notes": "Allergy documented as 'Not Known' on admission record (PAGE 46)."
     },
     "follow_up_instructions": {
       "label": "Follow-up Instructions",
-      "value": "Advice / Follow-up instructions (as documented):\n\n\"Advice - use abd & pelvis - stat\nERBS 2nd hourly\n- CBC\n- S. Ureat\n- Urine routine\n- S. NAT\n@ 3 pm\n\nShift to ward by evening\"\n\n\"urine culture and sensitivity sent- report awaited. She was treated with IV fluids,\"\n\n\"Adv:\n- Urologist opinion\n- CBC\n- S. ureat [Tlm]\n- Shift to ward\n- Rx as per chart\"\n\n\"Plan\n-> Reassured\n-> continue same Treatment\"\n\n\"Advice:\nCBC\nSr. Creat\nGRBS - 297\nT/M\n\n- F/C remove [illegible]\n- 8th hourly GRBS monitor\"\n\n\"Advice:\n-7 Ortho opinion\n-5 Discharge on Request (Evening)\n-> Diet counselling\"",
+      "value": "Follow-up / Discharge instructions:\n- Diet counselling and dietary advice: \"- Strict diet modification\"; \"- Allow low oil foods\"; \"- Include fiber rich foods\".\n- Urology review and imaging: \"Adv - CT KUB - urologist opinion\"; \"Adv: - Urologist opinion\".\n- Continue current treatment: \"Plan -> Reassured -> continue same Treatment\".\n- Laboratory tests and monitoring: \"Advice - use abd & pelvis - stat ERBS 2nd hourly - CBC - S. Ureat - Urine routine - S. NAT @ 3 pm\"; \"Advice: CBC Sr. Creat GRBS - 297 T/M\"; \"- 8th hourly GRBS monitor\".\n- Other dispositions: \"Shift to ward by evening\"; \"-> Diet counselling\".",
       "status": "present",
       "citations": [
         {
           "doc": "",
-          "page": 49,
-          "quote": "Advice - use abd & pelvis - stat\nERBS 2nd hourly\n- CBC\n- S. Ureat\n- Urine routine\n- S. NAT\n@ 3 pm\n\nShift to ward by evening"
+          "page": 58,
+          "quote": "Adv\n- Strict diet modification\n- Allow low oil foods\n- Include fiber rich foods"
         },
         {
           "doc": "",
-          "page": 1,
-          "quote": "urine culture and sensitivity sent- report awaited. She was treated with IV fluids,"
+          "page": 51,
+          "quote": "Adv - CT KUB - urologist opinion - CBL, SN event TIM - Rx as per chart"
         },
         {
           "doc": "",
           "page": 52,
-          "quote": "Adv:\n- Urologist opinion\n- CBC\n- S. ureat [Tlm]\n- Shift to ward\n- Rx as per chart"
+          "quote": "Adv: - Urologist opinion - CBC - S. ureat [Tlm] - Shift to ward - Rx as per chart"
         },
         {
           "doc": "",
@@ -266,8 +269,13 @@
         },
         {
           "doc": "",
+          "page": 49,
+          "quote": "Advice - use abd & pelvis - stat\nERBS 2nd hourly\n- CBC\n- S. Ureat\n- Urine routine\n- S. NAT\n@ 3 pm\n\nShift to ward by evening"
+        },
+        {
+          "doc": "",
           "page": 54,
-          "quote": "Advice:\nCBC\nSr. Creat\nGRBS - 297\nT/M\n\n- F/C remove [illegible]\n- 8th hourly GRBS monitor"
+          "quote": "Advice: CBC Sr. Creat GRBS - 297 T/M\n\n- F/C remove [illegible]\n- 8th hourly GRBS monitor"
         },
         {
           "doc": "",
@@ -286,99 +294,260 @@
           "doc": "",
           "page": 1,
           "quote": "Urine routine done showed ketone bodies(+), 10-12/hpf of pus cells, 15-20/hpf of epithelial cells with presence of bactreia hence urine culture and sensitivity sent- report awaited."
-        },
-        {
-          "doc": "",
-          "page": 41,
-          "quote": "SAMPLE: URINE FOR CULTURE AND SENSITIVITY\n\nREPORT: NO SIGNIFICANT BACTERIURIA.\n\nColony count: Less Than 10,000 CFU/ML"
         }
       ],
-      "notes": "Initial discharge summary documents the urine culture as 'report awaited' (PAGE 1). A later lab report (PAGE 41) contains the culture result 'NO SIGNIFICANT BACTERIURIA.'"
+      "notes": "documented as pending/awaited"
     },
     "discharge_condition": {
       "label": "Discharge Condition",
-      "value": "Patient conscious and oriented. Patient comfortable. 4 pm patient got discharge.",
+      "value": "Patient seen by Dr. — advice discharge on request & ortho oppines. Patient got discharge. Patient conscious & oriented.",
       "status": "present",
       "citations": [
         {
           "doc": "",
-          "page": 7,
-          "quote": "-> Patient conscious and oriented"
-        },
-        {
-          "doc": "",
-          "page": 9,
-          "quote": "=> patient comfortable"
+          "page": 22,
+          "quote": "11:30 AM | Patient seen by Dr. advice discharge on request & ortho oppines"
         },
         {
           "doc": "",
           "page": 23,
-          "quote": "4 pm patient got discharge."
+          "quote": "4 pm             patient got discharge."
+        },
+        {
+          "doc": "",
+          "page": 21,
+          "quote": "8pm -> patient change hand over taken from evening duty staff -> patient conscious & oriented"
         }
       ],
-      "notes": ""
+      "notes": "Discharge and condition are documented in nursing notes (no separate physician discharge summary wording of condition found on the provided pages)."
     }
   },
   "med_reconciliation": {
-    "added": [],
+    "added": [
+      {
+        "name": "INJ MEROMAC",
+        "dose": "1 gm",
+        "route": "IV",
+        "freq": "1-1-1"
+      },
+      {
+        "name": "INJ PAN/PANTODAC",
+        "dose": "40 mg",
+        "route": "IV",
+        "freq": "1-0-0"
+      },
+      {
+        "name": "INJ EMESET",
+        "dose": "4 mg",
+        "route": "IV",
+        "freq": "1-1-1"
+      },
+      {
+        "name": "INJ SUMOL/SUMO",
+        "dose": "SOS",
+        "route": "IV",
+        "freq": "as needed"
+      }
+    ],
     "stopped": [
       {
-        "name": "T DOLO",
-        "dose": "650",
-        "route": "PO",
-        "freq": "11.00 f"
+        "name": "INJ NEPONEX",
+        "dose": "1g",
+        "route": "IV",
+        "freq": "8.00 f"
+      },
+      {
+        "name": "INJ PAINODAC",
+        "dose": "40mg",
+        "route": "IV",
+        "freq": "8.00 f"
+      },
+      {
+        "name": "INJ EMSET",
+        "dose": "4mg",
+        "route": "IV",
+        "freq": "10.00 f"
+      },
+      {
+        "name": "INJ SUMO",
+        "dose": "1g",
+        "route": "IV",
+        "freq": "2.00 f"
       }
     ],
     "changed": [
       {
         "from": {
-          "name": "INJ PAN",
-          "dose": "40 mg",
+          "name": "INJ HAPPY NERVE Plus",
+          "dose": "1 amp",
           "route": "IV",
-          "freq": "1-0-0"
+          "freq": "2.00 A"
+        },
+        "to": {
+          "name": "INJ HAPPY NERVE PLUS",
+          "dose": "1 amp",
+          "route": "IV",
+          "freq": "O T D"
+        }
+      },
+      {
+        "from": {
+          "name": "INJ H. ACTRAPID",
+          "dose": "45",
+          "route": "s/c",
+          "freq": "8.00 A"
         },
         "to": {
           "name": "INJ H. ACTRAPID",
-          "dose": "10 uip",
+          "dose": "10 U? / 45?",
           "route": "S/C",
+          "freq": "1-1-1"
+        }
+      },
+      {
+        "from": {
+          "name": "INJ LANTUS",
+          "dose": "100",
+          "route": "s/c",
+          "freq": "8.00 f"
+        },
+        "to": {
+          "name": "INS LANTUS",
+          "dose": "10 U",
+          "route": "S/C",
+          "freq": "OD"
+        }
+      },
+      {
+        "from": {
+          "name": "T DOLO",
+          "dose": "650",
+          "route": "PO",
+          "freq": "11.00 f"
+        },
+        "to": {
+          "name": "TAB DOLO",
+          "dose": "650 mg",
+          "route": "PO",
           "freq": "1-1-1"
         }
       }
     ],
-    "continued": [
-      {
-        "name": "INS LANTUS",
-        "dose": "10 U",
-        "route": "SLC",
-        "freq": "OD"
-      },
-      {
-        "name": "TAB DOLO",
-        "dose": "650 mg",
-        "route": "PO",
-        "freq": "1-1-1"
-      }
-    ],
+    "continued": [],
     "changes_without_documented_reason": [
       {
+        "change": "added",
+        "name": "INJ MEROMAC",
+        "dose": "1 gm",
+        "route": "IV",
+        "freq": "1-1-1"
+      },
+      {
+        "change": "added",
+        "name": "INJ PAN/PANTODAC",
+        "dose": "40 mg",
+        "route": "IV",
+        "freq": "1-0-0"
+      },
+      {
+        "change": "added",
+        "name": "INJ EMESET",
+        "dose": "4 mg",
+        "route": "IV",
+        "freq": "1-1-1"
+      },
+      {
+        "change": "added",
+        "name": "INJ SUMOL/SUMO",
+        "dose": "SOS",
+        "route": "IV",
+        "freq": "as needed"
+      },
+      {
         "change": "stopped",
-        "name": "T DOLO",
-        "dose": "650",
-        "route": "PO",
-        "freq": "11.00 f"
+        "name": "INJ NEPONEX",
+        "dose": "1g",
+        "route": "IV",
+        "freq": "8.00 f"
+      },
+      {
+        "change": "stopped",
+        "name": "INJ PAINODAC",
+        "dose": "40mg",
+        "route": "IV",
+        "freq": "8.00 f"
+      },
+      {
+        "change": "stopped",
+        "name": "INJ EMSET",
+        "dose": "4mg",
+        "route": "IV",
+        "freq": "10.00 f"
+      },
+      {
+        "change": "stopped",
+        "name": "INJ SUMO",
+        "dose": "1g",
+        "route": "IV",
+        "freq": "2.00 f"
       },
       {
         "change": "changed",
         "from": {
-          "name": "INJ PAN",
-          "dose": "40 mg",
+          "name": "INJ HAPPY NERVE Plus",
+          "dose": "1 amp",
           "route": "IV",
-          "freq": "1-0-0"
+          "freq": "2.00 A"
+        },
+        "to": {
+          "name": "INJ HAPPY NERVE PLUS",
+          "dose": "1 amp",
+          "route": "IV",
+          "freq": "O T D"
+        }
+      },
+      {
+        "change": "changed",
+        "from": {
+          "name": "INJ H. ACTRAPID",
+          "dose": "45",
+          "route": "s/c",
+          "freq": "8.00 A"
         },
         "to": {
           "name": "INJ H. ACTRAPID",
-          "dose": "10 uip",
+          "dose": "10 U? / 45?",
           "route": "S/C",
+          "freq": "1-1-1"
+        }
+      },
+      {
+        "change": "changed",
+        "from": {
+          "name": "INJ LANTUS",
+          "dose": "100",
+          "route": "s/c",
+          "freq": "8.00 f"
+        },
+        "to": {
+          "name": "INS LANTUS",
+          "dose": "10 U",
+          "route": "S/C",
+          "freq": "OD"
+        }
+      },
+      {
+        "change": "changed",
+        "from": {
+          "name": "T DOLO",
+          "dose": "650",
+          "route": "PO",
+          "freq": "11.00 f"
+        },
+        "to": {
+          "name": "TAB DOLO",
+          "dose": "650 mg",
+          "route": "PO",
           "freq": "1-1-1"
         }
       }
@@ -386,28 +555,8 @@
   },
   "flags": [
     {
-      "field": "patient_demographics",
-      "reason": "Conflicting values: Female | Male",
-      "severity": "critical"
-    },
-    {
-      "field": "admission_date",
-      "reason": "Conflicting values: 26-2-26 | 06/02/26",
-      "severity": "critical"
-    },
-    {
-      "field": "discharge_date",
-      "reason": "Conflicting values: 9/3/26 | 9/3/23",
-      "severity": "critical"
-    },
-    {
-      "field": "medication_changes",
-      "reason": "Stopped medication (T DOLO 650 PO 11.00 f) and change from INJ PAN 40mg IV to INJ H. ACTRAPID 10 uip S/C occurred without documented reason in the chart; clinician review needed.",
-      "severity": "warning"
-    },
-    {
-      "field": "admission_discharge_dates",
-      "reason": "Admission date and discharge date show conflicting entries across ICU chart and discharge checklist (e.g. 'Admission Date: 26/10/2023' on page 37 vs multiple 28/2/26 to 2/3/26 dates on drug charts); clinician review required.",
+      "field": "discharge_medications",
+      "reason": "Multiple medication additions/stops/changes have no documented reasons (e.g., addition of INJ MEROMAC, change in insulin dosing LANTUS/H. ACTRAPID unclear). Insulin dosing entries are inconsistent; needs clinician review to confirm dosing and indication.",
       "severity": "critical"
     }
   ]

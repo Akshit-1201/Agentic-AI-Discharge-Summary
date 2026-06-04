@@ -2,19 +2,23 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project status: greenfield
+## Project status: Part 1 built; web-app delivery in progress
 
-There is **no application code yet**. The repo currently holds only:
+**Part 1 is built and runs end-to-end** (ingestion → ReAct agent → no-fab guardrail →
+`discharge_summary.md` + `trace.json`), with a CLI and a unit-test suite. **Part 2** (the
+learning loop) is **built and measured** in `backend/learning/` (run `python -m backend.main
+learn patient_2`). Keep the diagrams, docs, and code in sync as you change things.
 
-- `Discharge_Summary_Agent_TakeHome_Task_Dscribe.pdf` — the assignment spec (the source of truth for requirements).
-- `discharge_agent_loop.svg` — diagram of the agent's five-phase loop.
-- `discharge_agent_system_architecture.svg` — diagram of the full system (ingestion, agent core, tools, outputs).
-- `patient 2 (1).pdf` — synthetic patient source notes (the input data).
-- `README.md` — a stub.
+**Delivery decision — Part 1 is delivered as a small FastAPI web app.** The user-facing
+flow is: **upload the patient's source-note PDF(s) + a patient name → the app creates that
+patient's folder under `data/<patient_id>/` → ingest → agent → render → the discharge-summary
+draft is shown and is downloadable.** The CLI (`python -m src.main …`) remains the underlying
+engine the web app calls; the web app is the front door. (A UI was previously out of scope —
+this supersedes that: a minimal upload/download web app is now in scope for Part 1.)
 
-The architecture below is the **intended design** captured in those two SVGs and the task PDF. Treat it as the plan to build against, not as existing code. When you implement, keep the diagrams and code in sync.
-
-Environment: Python 3.12.10 is available. No dependencies are installed yet — expected stack is the OpenAI SDK (`openai`) and `pdfplumber` (used only to render pages to images — see Ingestion). There is no build/lint/test tooling, `requirements.txt`, or entrypoint yet; create them as part of the build.
+Environment: Python 3.12.10. Stack: OpenAI SDK (`openai`), `pdfplumber` (render-to-image only
+— see Ingestion), and **FastAPI + uvicorn** for the web app. Dependencies are in
+`requirements.txt`; tests run via `python -m unittest discover -s tests`.
 
 **LLM provider: OpenAI only.** Brain/planner = `gpt-5-mini`. Vision OCR = `gpt-4.1-mini`. (No Anthropic, no Gemini — earlier diagrams referencing Claude Sonnet / Gemini Flash are superseded by this note. Free-tier Gemini was rejected because it retains/trains on inputs, which conflicts with the task's "do not upload to a service that would retain it" rule; paid OpenAI API does not train on data by default.) `OPENAI_API_KEY` comes from the environment / a gitignored `.env` — never commit it.
 
@@ -79,6 +83,16 @@ A **re-plan arrow loops from Validate back into the Extract loop** — that feed
 
 The trace must be readable and, for each step, show: **reasoning → tool/action chosen → inputs → result → next decision** (Observability requirement).
 
+### Delivery: FastAPI web app (Part 1 front door)
+- **Intake:** an upload endpoint accepts the patient PDF(s) + a patient name, validates the
+  file, derives a unique `patient_id`, creates `data/<patient_id>/`, and saves the PDF there
+  (multiple PDFs per patient allowed).
+- **Pipeline:** the same intake call chains ingest → `run_agent` → renderer, reusing the CLI
+  engine (no logic forked into the web layer).
+- **Output:** the rendered `discharge_summary.md` is shown and is **downloadable** (the draft,
+  optionally a zip with `trace.json` + `agent_state.json`).
+- Nothing patient-specific is hardcoded — the same flow works for any uploaded patient.
+
 ## Required output sections
 
 The discharge summary must contain: patient demographics · admission & discharge dates · principal and secondary diagnoses · hospital course · procedures · **discharge medications with changes from admission clearly noted** · allergies · follow-up instructions · **pending results** · discharge condition.
@@ -88,14 +102,52 @@ The discharge summary must contain: patient demographics · admission & discharg
 - Tool calls and document reads can fail, time out, or return empty. The agent must **retry, fall back, or report — never crash, and never behave as if a failed call succeeded.**
 - Enforce the step cap as a hard stop, not a suggestion.
 
-## Part 2 — Learning from doctor edits (required)
+## Part 2 — Learning from doctor edits
 
-**Both Part 1 and Part 2 are committed, required deliverables for this project** — both are needed to advance in the hiring process, so Part 2 is not optional here. Build it as:
-- **Simulated reviewer:** a stand-in "doctor" applying a consistent editing policy that is *hidden from the agent*, producing `(draft, edited)` pairs.
-- **Reward signal:** derived from edits — e.g. section-level match rate or normalized edit distance (less editing = higher reward).
-- **Learning mechanism:** choose and justify (contextual bandit over prompt/template strategies, DPO/SFT on pairs, learned reward model + best-of-N, or structured correction-memory injected into prompts).
-- **Must show** before/after on a **held-out** set, with an improvement curve over iterations.
-- **Safety caveat:** optimizing to reduce edits can be gamed (an agent gets vaguer or mimics style instead of getting the medicine right). The learning loop must **not degrade the Part 1 no-fabrication guarantees**.
+The task labels Part 2 a **stretch** ("a strong Part 1 alone is a valid, complete submission");
+**this project nonetheless commits to it** as a required deliverable. Premise: in production a
+clinician edits the draft before finalizing, and those edits are *signal* — the system should
+learn from them so future drafts need fewer corrections. We have **no real doctor-edited data**,
+so part of the task is manufacturing the feedback loop ourselves and proving it works.
+
+The five required pieces (verbatim intent from the task PDF):
+1. **Reward / accuracy signal derived from edits** — e.g. section-level match rate or normalized
+   edit distance between the draft and the corrected version (less editing ⇒ higher reward).
+2. **Simulated reviewer** — a stand-in "doctor" applying a **consistent editing policy that is
+   hidden from the agent**, producing `(draft, edited)` pairs (so we can train/measure without a
+   real clinician).
+3. **A learning mechanism** that uses accumulated edits to improve future drafts — choose and
+   justify (contextual bandit over prompt/template strategies; DPO/SFT on pairs; learned
+   reward model + best-of-N; or structured correction-memory injected into prompts).
+4. **Measurable improvement** — a before/after metric on a **held-out** set, with an improvement
+   curve over iterations.
+5. **Limitations** — the cold-start / limited-data problem, and the gaming risk (an agent can
+   lower edit distance by getting vaguer or mimicking style instead of getting the medicine
+   right). Explain how the loop is kept from degrading the Part 1 guarantees.
+
+Decisions for this project (consistent with the no-hardcoding rule):
+- **Chosen mechanism: structured correction-memory.** Corrections are *derived from the observed
+  edit diffs* and injected into the render/extraction prompts — chosen over DPO/SFT (no training
+  infra, API-only) and reward-model+best-of-N; a contextual bandit over prompt strategies is an
+  optional extension. It must **genuinely generalize** — a learned signal, not a hand-written
+  style guide, and carrying **no patient-specific values**.
+- **The reviewer's policy is general editing rules** (normalize dates, enforce a med-line schema,
+  expand abbreviations, de-hedge prose, ensure pending results are listed) — never patient-specific
+  find/replace, and it never deletes a citation, a flag, or a MISSING/PENDING/CONFLICT marker. It
+  stands in for the clinician edits a production system would capture (in our web app, §Delivery,
+  that is where real edits would eventually come from).
+- **Held-out = per-section within the available patient.** We have only `patient_2`; **do NOT
+  fabricate extra patients.** Learn corrections from a train subset of sections, measure on a
+  disjoint held-out subset, and report the improvement curve over iterations — documenting the
+  one-patient / cold-start constraint honestly, exactly as the task asks.
+
+**Safety invariant (inviolable):** learning may only change *presentation/format/structure* of an
+already-validated field; every clinical value still flows through `validate_and_set()`, so the loop
+can **never** relax the no-fabrication guarantee. The reward carries a **safety penalty** (lost
+citations / dropped flags / downgraded missing-pending-conflict / increased vagueness score
+*worse*, not better), and the held-out evaluation **asserts** the invariants are unchanged before
+vs after learning. Per the task: a clean, well-measured method that demonstrably lowers edit burden
+beats a sophisticated one that isn't evaluated.
 
 ## Hard constraints
 

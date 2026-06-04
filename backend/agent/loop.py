@@ -152,9 +152,13 @@ def run_agent(corpus: dict, verbose: bool = True, fail_tools=None,
 def _write_outputs(state: AgentState, trace: Trace) -> None:
     out_dir = OUTPUT_DIR / state.patient_id
     out_dir.mkdir(parents=True, exist_ok=True)
+    state_dict = state.to_dict()
     trace.to_json(out_dir / "trace.json")
     (out_dir / "agent_state.json").write_text(
-        json.dumps(state.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps(state_dict, ensure_ascii=False, indent=2), encoding="utf-8")
+    # The clinician-facing deliverable, rendered from the SAME validated state.
+    from .render_summary import render_summary_file
+    render_summary_file(state_dict, out_dir / "discharge_summary.md")
 
 
 def _print_summary(state: AgentState, step: int) -> None:
@@ -167,3 +171,4 @@ def _print_summary(state: AgentState, step: int) -> None:
     out = OUTPUT_DIR / state.patient_id
     print(f"[written] {out / 'trace.json'}")
     print(f"[written] {out / 'agent_state.json'}")
+    print(f"[written] {out / 'discharge_summary.md'}")

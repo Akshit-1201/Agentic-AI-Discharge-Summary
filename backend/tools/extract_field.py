@@ -20,18 +20,44 @@ from .parse_doc import parse_page_spec
 
 # Per-field guidance: what the value should contain.
 FIELD_HINTS: dict[str, str] = {
-    "patient_demographics": "Patient name, age, sex, MRN/ID, ward/bed. Many fields may be redacted — capture only what is shown.",
-    "admission_date": "The date the patient was admitted.",
-    "discharge_date": "The date the patient was discharged.",
+    "patient_demographics": (
+        "Capture ONLY the explicit demographic identifier fields: Name, Age, Sex/Gender, "
+        "MRN/IP No, Ward/Bed — exactly as written. Do NOT infer sex/gender from narrative "
+        "pronouns (he/she/his/her): pronouns in templated notes are unreliable and are NOT "
+        "a demographic value. If the identifier fields are blank/redacted, return "
+        "status='missing' with a note that identifiers are redacted in the source. Only use "
+        "status='conflict' if two EXPLICIT demographic values disagree (e.g. two different "
+        "ages or two different stated sexes in a 'Sex:' field)."),
+    "admission_date": (
+        "The admission date, from explicit 'Date of Admission' fields. Dates in this record are "
+        "inconsistently transcribed across pages. Gather EVERY distinct admission-date value you "
+        "see; if two or more DIFFERENT values appear, return status='conflict' with all of them as "
+        "candidates (never pick one). A single value whose YEAR is implausibly far from the rest of "
+        "the record (e.g. 2023 when other pages say 2026) is suspect — treat it as a conflict "
+        "candidate or flag it, do NOT assert it alone as the admission date."),
+    "discharge_date": (
+        "The discharge date, from explicit 'Date of Discharge' fields or an explicit discharge event "
+        "(e.g. 'patient got discharge' dated on a nursing note). Gather EVERY distinct discharge-date "
+        "value; if they disagree, return status='conflict' with all candidates (never pick one)."),
     "principal_diagnosis": "The single main diagnosis treated this admission.",
     "secondary_diagnoses": "Other diagnoses / comorbidities (e.g. known thyroid disorder).",
     "hospital_course": "A concise narrative of the hospital stay: presentation, key findings, treatment, response.",
-    "procedures": "Procedures/investigations performed (e.g. USG abdomen, CT KUB, catheter insertion, echo).",
-    "discharge_medications": "Medications to take after discharge, with dose/route/frequency. If no explicit discharge prescription exists, use the most recent inpatient DRUG CHART / medication chart as the list and note it is from the drug chart (not a formal discharge Rx).",
+    "procedures": (
+        "Procedures and investigations performed/documented (e.g. USG abdomen, CT KUB, 2D echo, "
+        "catheter insertion, ECG). If any are documented as done, the field is 'present'. Do NOT "
+        "mark this field 'pending' just because a lab RESULT is awaited — a pending result belongs "
+        "to the pending_results field, not here."),
+    "discharge_medications": "Medications to take after discharge, with dose/route/frequency. If no explicit discharge prescription exists, use the most recent inpatient DRUG CHART / medication chart as the list and note it is from the drug chart (not a formal discharge Rx); these may be inpatient IV meds.",
     "allergies": "Known drug allergies. 'Not known'/'No' counts as a documented value.",
     "follow_up_instructions": "Advice/instructions given on discharge and any follow-up plan.",
-    "pending_results": "Tests/results explicitly documented as awaited or pending (e.g. 'culture report awaited').",
-    "discharge_condition": "The patient's condition/status at discharge.",
+    "pending_results": (
+        "Tests/results explicitly documented as awaited or not-yet-resulted (e.g. 'culture report "
+        "awaited'). IMPORTANT: a result is pending ONLY if no final value for it appears ANYWHERE "
+        "in the provided pages. If an earlier note says a test is 'awaited' but a LATER page actually "
+        "contains its result, the test is NOT pending — set status='present', report the result, and "
+        "in 'notes' flag the discrepancy (earlier page said awaited, later page has the result) for review. "
+        "If nothing is genuinely outstanding, status='missing' with a note that no results remain pending."),
+    "discharge_condition": "The patient's condition/status at discharge (prefer an explicit discharge note; nursing notes are supporting evidence — say so if that is the only source).",
 }
 
 _PROPOSE_TOOL = {
@@ -81,13 +107,19 @@ _SYSTEM = (
     "NEVER write a meta-description such as 'summary from page 1' or 'details present "
     "on page X'. If you cannot state the real content, the field is 'missing'.\n"
     "3. Every citation quote must be copied VERBATIM from the page and tagged with "
-    "that page's number (shown as 'PAGE n'); the quote is the EVIDENCE for 'value'.\n"
+    "that page's number (shown as 'PAGE n'); the quote is the EVIDENCE for 'value'. "
+    "Every factual clause in 'value' MUST be supported by one of your quotes — do NOT "
+    "add names, dates, doses, or findings that are not present in the quotes you cite.\n"
     "4. If the field is not present, return status='missing' with empty value.\n"
-    "5. If it is documented as awaited/pending, return status='pending'.\n"
-    "6. status='conflict' ONLY when sources DISAGREE about the SAME fact (e.g. two "
-    "different admission dates). A list of co-existing diagnoses is NOT a conflict — "
-    "the first is principal, the rest are secondary. Put real candidates in "
-    "'candidates' with a citation for each; never pick one.\n"
+    "5. status='pending' applies ONLY when THIS field's own content is explicitly "
+    "documented as awaited/not-yet-resulted. Do NOT mark a field 'pending' merely "
+    "because some related item in a DIFFERENT field is pending. If a result that was "
+    "once 'awaited' actually appears resulted on any provided page, it is NOT pending.\n"
+    "6. status='conflict' ONLY when sources DISAGREE about the SAME explicit fact (e.g. "
+    "two different admission dates, or two different stated ages). A list of co-existing "
+    "diagnoses is NOT a conflict — the first is principal, the rest are secondary. Narrative "
+    "pronouns (he/she) are NOT an explicit fact and must NEVER by themselves create a sex "
+    "'conflict'. Put real candidates in 'candidates' with a citation for each; never pick one.\n"
     "7. Call propose_field exactly once."
 )
 

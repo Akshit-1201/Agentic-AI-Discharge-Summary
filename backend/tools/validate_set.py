@@ -24,9 +24,44 @@ from ..agent.state import AgentState, Citation, FieldValue, Status, FIELD_ORDER,
 
 _MIN_QUOTE_CHARS = 4
 
+# Below this fraction of a 'present' value's informative tokens being backed by its
+# verified citation quotes, we keep the value but FLAG it: the no-fab guardrail
+# verifies each quote exists on its page, but cannot by itself prove every clause of
+# the value is supported (field-level, not claim-level). Low coverage = the value
+# carries content not found in any cited quote -> surface for clinician review.
+_COVERAGE_FLAG_THRESHOLD = 0.55
+# Boilerplate / structural words ignored when measuring coverage.
+_STOPISH = {
+    "the", "and", "with", "from", "this", "that", "were", "was", "for", "not",
+    "documented", "noted", "value", "values", "field", "page", "pages", "report",
+    "reports", "indicating", "including", "advice", "plan", "used", "list", "chart",
+    "drug", "medication", "medications", "discharge", "patient", "status", "given",
+}
+
 
 def _alnum(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def _informative_tokens(text: str) -> set[str]:
+    """Lowercased alnum tokens >=4 chars, minus boilerplate — the 'content' of a value."""
+    return {t for t in re.findall(r"[a-z0-9]{4,}", (text or "").lower()) if t not in _STOPISH}
+
+
+def _citation_coverage(value: str, citations: list[Citation]) -> float:
+    """Fraction of the value's informative tokens that appear in the cited quotes.
+
+    1.0 means every content word of the value is present in some verified quote;
+    low values mean the value asserts content the quotes don't support. Returns 1.0
+    for short/empty values (nothing to measure).
+    """
+    vtok = _informative_tokens(value)
+    if not vtok:
+        return 1.0
+    qtok: set[str] = set()
+    for c in citations:
+        qtok |= _informative_tokens(c.quote)
+    return len(vtok & qtok) / len(vtok)
 
 
 def _verify_citation(state: AgentState, cit: Citation) -> bool:
@@ -162,8 +197,18 @@ def validate_and_set(
                        notes=f"{notes}  [guardrail: {why}]".strip()),
             "reject", f"PRESENT rejected: {why} -> kept MISSING",
         )
+    coverage = _citation_coverage(value, verified)
+    note_out = notes
+    if coverage < _COVERAGE_FLAG_THRESHOLD:
+        pct = round(coverage * 100)
+        note_out = (f"{notes}  [guardrail: only {pct}% of the value's content is backed by "
+                    f"the cited quotes — verify the unsupported parts]").strip()
+        state.add_flag(field_name,
+                       f"Low citation coverage ({pct}%): value contains content not found in "
+                       f"its cited quotes; clinician should verify.", severity="warning")
     return commit(
-        FieldValue(value=value, status=Status.PRESENT.value, citations=verified, notes=notes),
+        FieldValue(value=value, status=Status.PRESENT.value, citations=verified, notes=note_out),
         "accept", f"PRESENT accepted with {len(verified)} verified citation(s)"
-                  + (f"; dropped {len(dropped)} unverified" if dropped else ""),
+                  + (f"; dropped {len(dropped)} unverified" if dropped else "")
+                  + (f"; LOW coverage {round(coverage*100)}%" if coverage < _COVERAGE_FLAG_THRESHOLD else ""),
     )

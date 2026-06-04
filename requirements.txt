@@ -5,3 +5,7 @@ pypdfium2>=4          # rendering backend used by pdfplumber (no system deps)
 pillow>=10            # image downscale before OCR
 python-dotenv>=1.0    # load OPENAI_API_KEY from gitignored .env
 matplotlib>=3.8       # Part 2 improvement curve
+# --- Web app (Part 1 delivery: FastAPI backend behind the React SPA) ---
+fastapi>=0.110        # JSON API
+uvicorn[standard]>=0.29  # ASGI server
+python-multipart>=0.0.9  # multipart/form-data (PDF upload)

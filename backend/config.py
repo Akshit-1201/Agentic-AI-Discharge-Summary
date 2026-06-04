@@ -13,7 +13,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 # --- Paths -----------------------------------------------------------------
-# Repo root = the directory above this file's package (src/).
+# Repo root = the directory above this file's package (backend/).
 ROOT = Path(__file__).resolve().parents[1]
 
 # Populate os.environ from a .env at the repo root, if present.
